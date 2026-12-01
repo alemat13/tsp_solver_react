@@ -884,6 +884,49 @@ svg.search__trailing {
   font-weight: 600;
 }
 
+/* Google billing estimate above the Optimise button. */
+.cost-hint {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+
+.cost-hint summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cost-hint summary::-webkit-details-marker {
+  display: none;
+}
+
+.cost-hint summary svg {
+  flex: none;
+  color: var(--text-3);
+}
+
+.cost-hint summary strong {
+  color: var(--text);
+}
+
+.cost-hint__body {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  line-height: 1.4;
+}
+
+.cost-hint__body p {
+  margin: 0;
+}
+
+.cost-hint__body p + p {
+  margin-top: 6px;
+}
+
 /* ───────── Result ───────── */
 
 .result {
