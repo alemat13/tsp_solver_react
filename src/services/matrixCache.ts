@@ -68,6 +68,8 @@ export interface CachedMatrixState {
   durations: (number | undefined)[][];
   keys: string[][];
   blocks: MatrixBlock[];
+  /** Ordered pairs of distinct stops that are not in the cache. */
+  missingPairs: number;
 }
 
 /** Fills the matrices from the cache and plans the requests for the remaining cells. */
@@ -82,6 +84,7 @@ export const readCachedMatrix = async (
   const distances = Array.from({ length: size }, () => new Array<number>(size).fill(Infinity));
   const durations = Array.from({ length: size }, () => new Array<number | undefined>(size).fill(undefined));
   const missing = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+  let missingPairs = 0;
   for (let i = 0; i < size; i += 1) {
     for (let j = 0; j < size; j += 1) {
       if (i === j) {
@@ -92,13 +95,14 @@ export const readCachedMatrix = async (
       const value = found.get(keys[i][j]);
       if (!value) {
         missing[i][j] = true;
+        missingPairs += 1;
         continue;
       }
       distances[i][j] = value.d ?? Infinity;
       durations[i][j] = value.s ?? (value.d === null ? Infinity : undefined);
     }
   }
-  return { distances, durations, keys, blocks: planMissingBlocks(size, missing) };
+  return { distances, durations, keys, blocks: planMissingBlocks(size, missing), missingPairs };
 };
 
 /** Splits a block so that each request holds at most `maxSources` sources and `maxDestinations` destinations. */

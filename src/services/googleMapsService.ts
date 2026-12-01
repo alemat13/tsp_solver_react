@@ -1,7 +1,7 @@
 import { CoordinatePoint, MatrixData, TransitLeg, TransitRide, TransitStep, TravelMode } from '../types';
 import { buildHaversineMatrix } from '../utils/distance';
 import { coordinateKey, googleLegCache, googleMatrixCache, googleTransitLegCache, PairValue } from './apiCache';
-import { readCachedMatrix, tileBlock } from './matrixCache';
+import { MatrixBlock, readCachedMatrix, tileBlock } from './matrixCache';
 import { abortError, timeoutSignal } from '../utils/async';
 
 /**
@@ -18,6 +18,10 @@ const ROUTES_URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
 
 /** Transit route matrices are limited to 100 elements per request. */
 const TRANSIT_MATRIX_BLOCK = 10;
+/** The route matrix requests that cover the given blocks (each billed origins x destinations elements). */
+export const transitMatrixRequests = (blocks: MatrixBlock[]): MatrixBlock[] =>
+  blocks.flatMap((block) => tileBlock(block, TRANSIT_MATRIX_BLOCK, TRANSIT_MATRIX_BLOCK));
+
 /** Parallel requests, to stay well within per-minute quotas. */
 const MAX_PARALLEL_REQUESTS = 4;
 
@@ -128,7 +132,7 @@ export const fetchMatrix = async (params: MatrixFetchParams): Promise<MatrixFetc
   const durations = cachedDurations as number[][];
   const timeout = timeoutSignal(GOOGLE_MATRIX_TIMEOUT_MS, params.signal);
 
-  const tasks = blocks.flatMap((block) => tileBlock(block, TRANSIT_MATRIX_BLOCK, TRANSIT_MATRIX_BLOCK)).map(({ sources, destinations }) => async () => {
+  const tasks = transitMatrixRequests(blocks).map(({ sources, destinations }) => async () => {
     const payload = await postJson(
       ROUTE_MATRIX_URL,
       apiKey,

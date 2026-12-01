@@ -7,6 +7,7 @@ import { StopList, TripTypeSwitch } from './components/StopList';
 import { Leg, ResultView } from './components/ResultView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { ImportDialog } from './components/ImportDialog';
+import { GoogleCostHint } from './components/GoogleCostHint';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useGeolocation } from './hooks/useGeolocation';
 import { activeStops, newPointId, Settings, usePersistentState } from './state/usePersistentState';
@@ -418,6 +419,9 @@ export const App = () => {
         <button type="button" className="key-hint" onClick={() => setSettingsOpen(true)}>
           {mode.provider === 'google' ? 'Transit needs a Google key' : 'No API key: straight-line distances'} · <u>Add a key</u>
         </button>
+      )}
+      {mode.provider === 'google' && !missingKey && !isSolving && activeCount >= 2 && (
+        <GoogleCostHint points={active.points} profile={settings.travelMode} loop={!active.endId} refreshKey={solution} />
       )}
       {isSolving ? (
         <div className="solve-bar__busy">
